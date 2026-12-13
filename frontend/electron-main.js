@@ -31,6 +31,7 @@ const { spawn } = require("child_process");
 const backendDir = path.join(require("os").homedir(), "Constructo/constructo/backend");
 let api;
 app.whenReady().then(() => {
+    if (!app.isPackaged) return; // start.sh already runs the API
     api = spawn(path.join(backendDir, ".venv/bin/python"), ["app.py"], { cwd: backendDir });
     api.on("error", console.error);
 });

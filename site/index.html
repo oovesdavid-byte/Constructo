@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constructo – administrarea firmei de construcții</title>
+<meta name="description" content="Șantiere, angajați și pontaj într-o singură aplicație pentru firme de construcții.">
+<link rel="stylesheet" href="index.css">
+<link rel="icon" href="images/logo.svg">
+</head>
+<body>
+<header id="header">
+  <a id="logoComponent" href="#presentationSection"><img src="images/logo.svg" alt="Constructo"></a>
+  <nav id="menuComponents"><a href="#features" data-en="Features">Funcții</a><a href="#download" data-en="Download">Descarcă</a><a href="#plans" data-en="Plans">Abonamente</a><a href="#about" data-en="About">Despre</a><a href="#contact" data-en="Contact">Contact</a></nav>
+  <button id="lang" type="button">EN</button>
+</header>
+<main>
+<section id="presentationSection">
+  <div id="presentationText">
+    <h1 data-en="Manage your construction business with Constructo">Condu-ți firma de construcții cu Constructo</h1>
+    <p data-en="Sites, crew and timesheets in one place instead of scattered papers and spreadsheets.">Șantierele, echipa și pontajul într-un singur loc, în locul foilor și al tabelelor împrăștiate.</p>
+    <a class="btn" href="mailto:contact@example.com?subject=Demo%20Constructo" data-en="Request a demo">Cere o demonstrație</a> <a class="btn ghost" href="#features" data-en="See features">Vezi funcțiile</a>
+  </div>
+  <img src="images/Constructo Front Page Image.jpg" alt="Constructo">
+</section>
+<section id="features" class="band light"><h2 data-en="What you can do">Ce poți face</h2><div class="grid"><article class="card"><h3 data-en="Sites">Șantiere</h3><p data-en="Locations, partners, dates and the status of every job.">Locații, parteneri, termene și stadiul fiecărei lucrări.</p></article><article class="card"><h3 data-en="Employees">Angajați</h3><p data-en="Team accounts approved by your firm and assigned to sites.">Conturi pentru echipă, aprobate de firmă, și alocare pe șantiere.</p></article><article class="card"><h3 data-en="Time and pay">Pontaj și salarii</h3><p data-en="Days worked and daily, weekly or monthly pay estimates.">Zile lucrate și estimări de plată zilnică, săptămânală sau lunară.</p></article><article class="card"><h3 data-en="Policies">Regulamente</h3><p data-en="Safety, employment and privacy rules in one place.">Reguli de siguranță, angajare și confidențialitate într-un singur loc.</p></article><article class="card"><h3 data-en="Firm directory">Lista firmelor</h3><p data-en="Find other firms by name or tax ID.">Găsește alte firme după nume sau CUI/CIF.</p></article><article class="card"><h3 data-en="Help assistant">Asistent de ajutor</h3><p data-en="Quick answers about the app and site safety.">Răspunsuri rapide despre folosirea aplicației și protecția muncii.</p></article></div></section>
+<section id="download" class="band"><h2 data-en="Download Constructo">Descarcă Constructo</h2><p data-en="The Windows and macOS downloads are on their way. Until then, we will show you the app in a demo.">Versiunile pentru Windows și macOS sunt în pregătire. Până atunci, îți arătăm aplicația într-o demonstrație.</p><a class="btn invert" href="mailto:contact@example.com?subject=Demo%20Constructo" data-en="Request early access">Cere acces anticipat</a></section>
+<section id="plans" class="band light"><h2 data-en="One plan">Un singur abonament</h2><article class="card price"><h3 data-en="Constructo Full">Constructo Complet</h3><p class="amount" data-en="€150 / month">150 € / lună</p><ul><li data-en="Full access to every feature">Acces complet la toate funcțiile</li><li data-en="Windows and macOS">Windows și macOS</li><li data-en="Romanian and English">Română și engleză</li><li data-en="Billed monthly">Abonament lunar</li></ul><a class="btn pay" id="pay" href="#contact" data-en="Subscribe">Abonează-te</a><p id="paynote" data-en="Secure payment through Stripe.">Plată securizată prin Stripe.</p></article></section>
+<section id="about" class="band light"><h2 data-en="About Constructo">Despre Constructo</h2><p data-en="Constructo is made for construction firms that need to know who is working, where and since when. It is designed to be simple, so you can use it from day one.">Constructo este făcut pentru firmele de construcții care vor să știe cine lucrează, unde și de când. L-am gândit simplu, în limba română, ca să poată fi folosit de la prima zi.</p></section>
+<section id="faq" class="band light"><h2 data-en="Questions">Întrebări frecvente</h2><details><summary data-en="What does it run on?">Pe ce funcționează?</summary><p data-en="Constructo is for Windows and macOS.">Constructo este pentru Windows și macOS.</p></details><details><summary data-en="Which languages?">În ce limbi este?</summary><p data-en="Romanian and English.">Română și engleză.</p></details><details><summary data-en="Does it replace an accountant?">Înlocuiește contabilul?</summary><p data-en="No. Pay figures are estimates and need an accountant to check them.">Nu. Sumele de plată sunt estimative și trebuie verificate de un contabil.</p></details></section>
+<section id="contact" class="band"><h2 data-en="Let’s talk">Hai să vorbim</h2><p data-en="Tell us how many sites you run and what you want to track.">Spune-ne câte șantiere ai și ce vrei să urmărești.</p><a class="btn invert" href="mailto:contact@example.com?subject=Demo%20Constructo" data-en="Email us">Scrie-ne</a></section>
+</main>
+<footer>© 2026 Constructo</footer>
+<script>
+// Paste your Stripe Payment Link between the quotes. Never put your bank account here.
+const PAYMENT_LINK="";
+const pay=document.getElementById("pay");
+if(PAYMENT_LINK.startsWith("https://"))pay.href=PAYMENT_LINK;
+else{pay.href="mailto:contact@example.com?subject=Abonament%20Constructo";document.getElementById("paynote").hidden=true;}
+const els=[...document.querySelectorAll("[data-en]")];
+els.forEach(e=>e.dataset.ro=e.textContent);
+const b=document.getElementById("lang");
+function setLang(l){els.forEach(e=>e.textContent=e.dataset[l]);document.documentElement.lang=l;b.textContent=l==="ro"?"EN":"RO";try{localStorage.setItem("lang",l)}catch(e){}}
+b.onclick=()=>setLang(document.documentElement.lang==="ro"?"en":"ro");
+try{if(localStorage.getItem("lang")==="en")setLang("en")}catch(e){}
+</script>
+</body>
+</html>

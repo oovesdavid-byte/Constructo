@@ -26,3 +26,4 @@ footer{text-align:center;padding:24px;background:#4f1414}
 a:focus-visible,button:focus-visible{outline:3px solid #e9a5a5;outline-offset:2px}
 @media(max-width:850px){#header{padding:12px 20px}#menuComponents{order:3;width:100%;justify-content:center;gap:18px}#presentationSection{grid-template-columns:1fr;padding:40px 20px}html{scroll-padding-top:140px}}
 .price{max-width:420px;margin:auto;text-align:center}.amount{font-size:2.6rem;font-weight:800}.price ul{list-style:none;margin:16px 0 24px}.btn.pay{background:#7d2020;border-color:#7d2020;color:#fff}
+#logoComponent img{height:48px}
