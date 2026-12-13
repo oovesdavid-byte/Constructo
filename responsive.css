@@ -1,0 +1,10 @@
+@media(max-width:1024px){
+  .sidebar{width:64px}
+  .sidebar .nav-item span:not(.nav-icon){display:none}
+  .sidebar-brand .sidebar-logo,.sidebar-role{display:none}
+  .employee-grid,.site-grid{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+  .form-row{flex-direction:column}
+  .login-container{width:100%;padding:28px 20px}
+}
