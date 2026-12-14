@@ -12,8 +12,7 @@
     "axios": "^1.7.0"
   },
   "devDependencies": {
-    "electron": "^44.4.5",
-    "electron-builder": "^24.13.3"
+    "electron": "^44.4.5"
   },
   "productName": "Constructo"
 }
