@@ -3,7 +3,7 @@ html{scroll-behavior:smooth;scroll-padding-top:90px}
 body{font-family:'Segoe UI',system-ui,sans-serif;background:#7d2020;color:#fff;line-height:1.6}
 #header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 48px;background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px #0001}
 #logoComponent img{height:60px;display:block}
-#menuComponents{display:flex;gap:32px;flex-wrap:wrap}
+#menuComponents{display:flex;gap:32px;flex-wrap:wrap; justify-content: center;}
 #menuComponents a{color:#333;text-decoration:none;font-weight:600;font-size:15px;border-bottom:2px solid transparent}
 #menuComponents a:hover{color:#7d2020;border-color:#7d2020}
 #lang{background:none;border:1px solid #7d2020;color:#7d2020;border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:600}
