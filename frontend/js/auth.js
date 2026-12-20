@@ -76,10 +76,11 @@ async function handleEmployeeRegister(){
 
 function logout(){clearToken();localStorage.removeItem("constructo_user");location.reload();showEl("login-screen");hideEl("dashboard-screen")}
 
-function enterDashboard(user){
+async function enterDashboard(user){
   localStorage.setItem("constructo_user",JSON.stringify(user));
   hideEl("login-screen"); showEl("dashboard-screen");
   loadFirmDirectory();
   $("#sidebar-role").textContent = user.role==="firm"?"Firm Admin":"Employee";
-  loadInbox(); loadEmployees(); loadSites(); loadPaySummaries(); loadSettings(); loadPolicies();
+  await loadSettings();
+  loadInbox(); loadEmployees(); loadSites(); loadPaySummaries(); loadPolicies();
 }

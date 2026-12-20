@@ -2,6 +2,7 @@ async function loadSettings(){
   try{
     const s=await Api.getSettings(currentUser.id);
     const f=$("#settings-form");
+    currentCurrency=s.currency||"EUR";
     f.tax_rate.value=s.tax_rate||19;
     f.social_security_rate.value=s.social_security_rate||6;
     f.currency.value=s.currency||"EUR";
@@ -25,7 +26,13 @@ async function saveSettings(ev){
     theme:f.theme.value,
     notifications_enabled:f.notifications_enabled.checked,
   };
-  try{await Api.saveSettings(currentUser.id,d);toast("Settings saved")}catch(e){toast(e.message,"error")}
+  try{
+    const saved=await Api.saveSettings(currentUser.id,d);
+    currentCurrency=saved.currency;
+    renderEmployeeCards(allEmployees);
+    loadPaySummaries();
+    toast("Settings saved");
+  }catch(e){toast(e.message,"error")}
 }
 
 async function openAddPolicy(){

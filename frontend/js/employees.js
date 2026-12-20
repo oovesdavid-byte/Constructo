@@ -36,7 +36,7 @@ function renderEmployeeCards(list){
           <option value="weekly"  ${emp.salary_type==="weekly" ?"selected":""}>Weekly</option>
           <option value="monthly" ${emp.salary_type==="monthly"?"selected":""}>Monthly</option>
         </select>
-        <label>Amount (${emp.salary_type})</label>
+        <label>Amount (${emp.salary_type}, ${currentCurrency})</label>
         <input type="number" step="0.01" value="${emp.salary_amount}" onchange="updateSalaryAmount(${emp.id},this.value)" />
         <div class="emp-days-row">
           <label>Days From</label>
@@ -61,7 +61,7 @@ async function openAddEmployee(){
   const user=await ask("Username:");if(!user)return;
   const pw=await ask("Temporary password:");if(!pw)return;
   const type=await ask("Salary type (daily/weekly/monthly):","daily");
-  const amt=parseFloat(await ask("Salary amount:","15.00"))||15;
+  const amt=parseFloat(await ask(`Salary amount (${currentCurrency}):`,"15.00"))||15;
   Api.addEmployee(currentUser.id,{
     first_name:first,surname:sure,date_of_birth:dob,
     username:user,password:pw,salary_type:type,salary_amount:amt,

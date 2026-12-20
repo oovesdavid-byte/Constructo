@@ -1,5 +1,6 @@
 const $  = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
+let currentCurrency = "EUR";
 const el = (tag, cls, html) => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -11,7 +12,7 @@ const fmtDate = (iso) => {
   const d = new Date(iso);
   return d.toLocaleDateString(LANG==="ro"?"ro-RO":"en-GB",{day:"2-digit",month:"short",year:"numeric"});
 };
-const fmtCurrency = (n, cur="EUR") =>
+const fmtCurrency = (n, cur=currentCurrency) =>
   new Intl.NumberFormat(LANG==="ro"?"ro-RO":"en",{style:"currency",currency:cur}).format(n);
 
 function toast(msg, type="info") {
