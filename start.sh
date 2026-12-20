@@ -1,16 +1,34 @@
 #!/usr/bin/env bash
-set -e
-cd "$(dirname "$0")/backend"
+# Starts the Flask API and the Electron desktop app.  Requires MySQL (root / 1234 by default).
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT/backend"
+
 if [ ! -f .env ]; then
   KEY=$(python3 -c 'import secrets;print(secrets.token_hex(32))')
-  printf 'SECRET_KEY=%s\nDATABASE_URI=mysql+pymysql://root:1234@127.0.0.1:3306/constructo_db\nDB_HOST=127.0.0.1\nDB_PORT=3306\nDB_USER=root\nDB_PASS=1234\nDB_NAME=constructo_db\n' "$KEY" > .env
+  printf 'SECRET_KEY=%s\nDATABASE_URI=mysql+pymysql://root:1234@127.0.0.1:3306/constructo_db\n' "$KEY" > .env
+  echo "Created backend/.env"
 fi
-python3 -m venv .venv
+
+[ -d .venv ] || python3 -m venv .venv
+# shellcheck disable=SC1091
 source .venv/bin/activate
-pip install -r requirements.txt
-python init_db.py
+python -m pip install -q -r requirements.txt
+
+python init_db.py            # exits with a clear message if MySQL is down
+
 python app.py &
-trap "kill $!" EXIT
-cd ../frontend
-npm install
+API_PID=$!
+trap 'kill "$API_PID" 2>/dev/null || true' EXIT
+
+echo -n "Waiting for the API"
+for _ in $(seq 1 40); do
+  if curl -fsS http://127.0.0.1:5001/api/health >/dev/null 2>&1; then echo " - up"; break; fi
+  if ! kill -0 "$API_PID" 2>/dev/null; then echo; echo "The API stopped - see the error above."; exit 1; fi
+  echo -n "."; sleep 0.5
+done
+
+cd "$ROOT/frontend"
+[ -d node_modules ] || npm install
 npm start

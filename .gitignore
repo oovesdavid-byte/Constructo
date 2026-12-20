@@ -5,3 +5,6 @@ __pycache__/
 *.pyc
 dist/
 icon.iconset/
+uploads/
+*.db
+.DS_Store

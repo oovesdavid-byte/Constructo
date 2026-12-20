@@ -11,12 +11,12 @@ async function sendAIMessage(){
   renderAIBubble("user",msg,new Date().toLocaleTimeString());
   const typing=renderAIBubble("assistant","Thinking...",""); typing.id="ai-typing";
   try{
-    const r=await Api.aiChat(currentUser.id,aiQuery(msg));
+    const r=await Api.aiChat(currentUser.id,msg);
     const t=document.getElementById("ai-typing"); if(t)t.remove();
     renderAIBubble("assistant",r.reply,new Date().toLocaleTimeString());
   }catch(e){
     const t=document.getElementById("ai-typing"); if(t)t.remove();
-    renderAIBubble("assistant","AI service unavailable. Try again later.","");
+    renderAIBubble("assistant",e&&e.message?e.message:"AI service unavailable. Try again later.","");
   }
 }
 window.addEventListener("DOMContentLoaded",()=>{

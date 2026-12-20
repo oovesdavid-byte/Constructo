@@ -1,8 +1,32 @@
 from flask_sqlalchemy import SQLAlchemy
-from datetime import datetime
+from datetime import datetime, timezone
 import bcrypt
 
 db = SQLAlchemy()
+
+MAX_PASSWORD_BYTES = 72   # bcrypt silently ignores (or, in bcrypt>=5, rejects) anything longer
+
+
+def utcnow():
+    """Naive UTC timestamp (utcnow() is deprecated)."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def _hash_password(pw):
+    raw = (pw or "").encode()
+    if len(raw) > MAX_PASSWORD_BYTES:
+        raise ValueError(f"Password is too long (max {MAX_PASSWORD_BYTES} bytes)")
+    return bcrypt.hashpw(raw, bcrypt.gensalt(rounds=12)).decode()
+
+
+def _check_password(pw, hashed):
+    raw = (pw or "").encode()
+    if len(raw) > MAX_PASSWORD_BYTES or not hashed:
+        return False
+    try:
+        return bcrypt.checkpw(raw, hashed.encode())
+    except ValueError:
+        return False
 
 class Firm(db.Model):
     __tablename__ = "firms"
@@ -17,17 +41,17 @@ class Firm(db.Model):
     address = db.Column(db.Text)
     logo_path = db.Column(db.String(500))
     is_active = db.Column(db.Boolean, default=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow)
+    updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
 
     employees = db.relationship("Employee", backref="firm", lazy="dynamic")
     sites = db.relationship("Site", backref="firm", lazy="dynamic")
 
     def set_password(self, pw):
-        self.password_hash = bcrypt.hashpw(pw.encode(), bcrypt.gensalt(rounds=12)).decode()
+        self.password_hash = _hash_password(pw)
 
     def check_password(self, pw):
-        return bcrypt.checkpw(pw.encode(), self.password_hash.encode())
+        return _check_password(pw, self.password_hash)
 
     def to_dict(self):
         return {
@@ -45,7 +69,7 @@ class Employee(db.Model):
     first_name = db.Column(db.String(100), nullable=False)
     surname = db.Column(db.String(100), nullable=False)
     date_of_birth = db.Column(db.Date, nullable=False)
-    firm_id = db.Column(db.Integer, db.ForeignKey("firms.id"), nullable=False)
+    firm_id = db.Column(db.Integer, db.ForeignKey("firms.id", ondelete="CASCADE"), nullable=False)
     username = db.Column(db.String(100), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
     email = db.Column(db.String(255))
@@ -53,38 +77,38 @@ class Employee(db.Model):
     salary_type = db.Column(db.Enum("daily","weekly","monthly"), default="daily")
     salary_amount = db.Column(db.Numeric(12,2), default=0)
     status = db.Column(db.Enum("pending","approved","rejected","active","inactive"), default="pending")
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow)
+    updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
 
     def set_password(self, pw):
-        self.password_hash = bcrypt.hashpw(pw.encode(), bcrypt.gensalt(rounds=12)).decode()
+        self.password_hash = _hash_password(pw)
 
     def check_password(self, pw):
-        return bcrypt.checkpw(pw.encode(), self.password_hash.encode())
+        return _check_password(pw, self.password_hash)
 
     def to_dict(self):
         return {
             "id": self.id, "first_name": self.first_name, "surname": self.surname,
             "date_of_birth": self.date_of_birth.isoformat() if self.date_of_birth else None,
             "firm_id": self.firm_id, "username": self.username,
-            "salary_type": self.salary_type, "salary_amount": float(self.salary_amount),
+            "salary_type": self.salary_type, "salary_amount": float(self.salary_amount or 0),
             "email": self.email, "phone": self.phone, "status": self.status,
         }
 
 class WorkLog(db.Model):
     __tablename__ = "employee_work_log"
     id = db.Column(db.Integer, primary_key=True)
-    employee_id = db.Column(db.Integer, db.ForeignKey("employees.id"), nullable=False)
-    site_id = db.Column(db.Integer, db.ForeignKey("sites.id"))
+    employee_id = db.Column(db.Integer, db.ForeignKey("employees.id", ondelete="CASCADE"), nullable=False)
+    site_id = db.Column(db.Integer, db.ForeignKey("sites.id", ondelete="SET NULL"))
     work_date = db.Column(db.Date, nullable=False)
     hours_worked = db.Column(db.Numeric(4,1), default=8.0)
     notes = db.Column(db.Text)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow)
 
 class Site(db.Model):
     __tablename__ = "sites"
     id = db.Column(db.Integer, primary_key=True)
-    firm_id = db.Column(db.Integer, db.ForeignKey("firms.id"), nullable=False)
+    firm_id = db.Column(db.Integer, db.ForeignKey("firms.id", ondelete="CASCADE"), nullable=False)
     name = db.Column(db.String(255), nullable=False)
     location = db.Column(db.String(500), nullable=False)
     partners = db.Column(db.Text)
@@ -92,8 +116,8 @@ class Site(db.Model):
     start_date = db.Column(db.Date)
     end_date = db.Column(db.Date)
     description = db.Column(db.Text)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow)
+    updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
 
     employees_rel = db.relationship("SiteEmployee", backref="site", lazy="dynamic", cascade="all, delete-orphan")
 
@@ -110,17 +134,17 @@ class Site(db.Model):
 class SiteEmployee(db.Model):
     __tablename__ = "site_employees"
     id = db.Column(db.Integer, primary_key=True)
-    site_id = db.Column(db.Integer, db.ForeignKey("sites.id"), nullable=False)
-    employee_id = db.Column(db.Integer, db.ForeignKey("employees.id"), nullable=False)
+    site_id = db.Column(db.Integer, db.ForeignKey("sites.id", ondelete="CASCADE"), nullable=False)
+    employee_id = db.Column(db.Integer, db.ForeignKey("employees.id", ondelete="CASCADE"), nullable=False)
     role = db.Column(db.String(100), default="Worker")
-    assigned_at = db.Column(db.DateTime, default=datetime.utcnow)
+    assigned_at = db.Column(db.DateTime, default=utcnow)
     removed_at = db.Column(db.DateTime, nullable=True)
 
 class SalarySummary(db.Model):
     __tablename__ = "salary_summaries"
     id = db.Column(db.Integer, primary_key=True)
-    firm_id = db.Column(db.Integer, db.ForeignKey("firms.id"), nullable=False)
-    employee_id = db.Column(db.Integer, db.ForeignKey("employees.id"), nullable=False)
+    firm_id = db.Column(db.Integer, db.ForeignKey("firms.id", ondelete="CASCADE"), nullable=False)
+    employee_id = db.Column(db.Integer, db.ForeignKey("employees.id", ondelete="CASCADE"), nullable=False)
     period_start = db.Column(db.Date, nullable=False)
     period_end = db.Column(db.Date, nullable=False)
     days_worked = db.Column(db.Integer, default=0)
@@ -129,7 +153,7 @@ class SalarySummary(db.Model):
     net_pay = db.Column(db.Numeric(12,2), default=0)
     deductions = db.Column(db.Numeric(12,2), default=0)
     notes = db.Column(db.Text)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow)
 
     def to_dict(self):
         return {
@@ -137,19 +161,19 @@ class SalarySummary(db.Model):
             "period_start": self.period_start.isoformat(),
             "period_end": self.period_end.isoformat(),
             "days_worked": self.days_worked, "salary_type": self.salary_type,
-            "gross_pay": float(self.gross_pay), "net_pay": float(self.net_pay),
-            "deductions": float(self.deductions), "notes": self.notes,
+            "gross_pay": float(self.gross_pay or 0), "net_pay": float(self.net_pay or 0),
+            "deductions": float(self.deductions or 0), "notes": self.notes,
         }
 
 class Message(db.Model):
     __tablename__ = "messages"
     id = db.Column(db.Integer, primary_key=True)
-    sender_firm_id = db.Column(db.Integer, db.ForeignKey("firms.id"), nullable=False)
-    receiver_firm_id = db.Column(db.Integer, db.ForeignKey("firms.id"), nullable=False)
+    sender_firm_id = db.Column(db.Integer, db.ForeignKey("firms.id", ondelete="CASCADE"), nullable=False)
+    receiver_firm_id = db.Column(db.Integer, db.ForeignKey("firms.id", ondelete="CASCADE"), nullable=False)
     subject = db.Column(db.String(255), nullable=False)
     body = db.Column(db.Text, nullable=False)
     is_read = db.Column(db.Boolean, default=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow)
 
     def to_dict(self):
         return {
@@ -163,7 +187,7 @@ class Message(db.Model):
 class FirmSetting(db.Model):
     __tablename__ = "firm_settings"
     id = db.Column(db.Integer, primary_key=True)
-    firm_id = db.Column(db.Integer, db.ForeignKey("firms.id"), nullable=False, unique=True)
+    firm_id = db.Column(db.Integer, db.ForeignKey("firms.id", ondelete="CASCADE"), nullable=False, unique=True)
     tax_rate = db.Column(db.Numeric(5,2), default=19.00)
     social_security_rate = db.Column(db.Numeric(5,2), default=6.00)
     currency = db.Column(db.String(3), default="EUR")
@@ -172,7 +196,7 @@ class FirmSetting(db.Model):
     theme = db.Column(db.String(20), default="red_dark")
     notifications_enabled = db.Column(db.Boolean, default=True)
     data_retention_days = db.Column(db.Integer, default=365)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
 
     def to_dict(self):
         return {
@@ -189,13 +213,13 @@ class FirmSetting(db.Model):
 class Policy(db.Model):
     __tablename__ = "policies"
     id = db.Column(db.Integer, primary_key=True)
-    firm_id = db.Column(db.Integer, db.ForeignKey("firms.id"), nullable=False)
+    firm_id = db.Column(db.Integer, db.ForeignKey("firms.id", ondelete="CASCADE"), nullable=False)
     title = db.Column(db.String(255), nullable=False)
     body = db.Column(db.Text, nullable=False)
     category = db.Column(db.Enum("safety","employment","privacy","general"), default="general")
     is_active = db.Column(db.Boolean, default=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow)
+    updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
 
     def to_dict(self):
         return {
@@ -206,7 +230,7 @@ class Policy(db.Model):
 class AIChatLog(db.Model):
     __tablename__ = "ai_chat_logs"
     id = db.Column(db.Integer, primary_key=True)
-    firm_id = db.Column(db.Integer, db.ForeignKey("firms.id"), nullable=False)
+    firm_id = db.Column(db.Integer, db.ForeignKey("firms.id", ondelete="CASCADE"), nullable=False)
     role = db.Column(db.Enum("user","assistant"), nullable=False)
     message = db.Column(db.Text, nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow)

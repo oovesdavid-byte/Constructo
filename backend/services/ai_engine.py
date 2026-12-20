@@ -1,5 +1,5 @@
-# Extend this module to plug in OpenAI / a local LLM.
-# For now the rule-based KB in routes/ai_chat.py is used.
+# The LLM chain (Ollama -> OpenAI -> Anthropic -> built-in KB) lives in routes/ai_chat.py.
+# This list is not used yet; it is kept as a topic reference for future prompt tuning.
 CONSTRUCTION_TAXONOMY = [
     "structural engineering", "concrete pouring", "reinforcement steel",
     "scaffolding", "crane operations", "excavation", "roofing",

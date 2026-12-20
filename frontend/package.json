@@ -5,8 +5,8 @@
   "main": "electron-main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder",
-    "pack": "electron-packager . constructo --platform=win32 --arch=x64 --out=dist"
+    "build": "npx electron-builder",
+    "pack": "npx @electron/packager . constructo --platform=win32 --arch=x64 --out=dist"
   },
   "dependencies": {
     "axios": "^1.7.0"

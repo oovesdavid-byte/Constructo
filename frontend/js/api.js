@@ -1,16 +1,20 @@
-const API_BASE = window.electronAPI
-  ? "http://127.0.0.1:5001/api"
-  : "http://127.0.0.1:5001/api";
+const API_BASE = "http://127.0.0.1:5001/api";
 
 async function api(path, opts={}) {
   const token = getToken();
   const headers = {"Content-Type":"application/json"};
   if (token) headers["Authorization"] = "Bearer "+token;
-  const res = await fetch(API_BASE+path,{...opts,headers:{...headers,...(opts.headers||{})}});
+  let res;
+  try {
+    res = await fetch(API_BASE+path,{...opts,headers:{...headers,...(opts.headers||{})}});
+  } catch (e) {
+    throw new Error("Cannot reach the server. Is the backend running?");
+  }
   const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { /* non-JSON reply */ }
   if (res.status === 401 && token) logout();
-  if (!res.ok) throw new Error((data&&data.error)||res.statusText);
+  if (!res.ok) throw new Error((data&&data.error)||res.statusText||("Request failed ("+res.status+")"));
   return data;
 }
 
